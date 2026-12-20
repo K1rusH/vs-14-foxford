@@ -37,9 +37,13 @@ def result(index):
         return "Плохая динамика, срочно обратитесь к врачу!"
 
 class Start(Screen):
-    def __init__(self,**kwargs): #Инициализация экрана стартового окна 
+    def __init__(self,**kwargs): 
         super().__init__(**kwargs)
         box = BoxLayout(orientation ="vertical", padding = 10, spacing = 10)
+
+        self.error_label = Label(text = "", color=(1,0,0))
+        box.add_widget(self.error_label)
+
         box.add_widget(Label(text= START_TEXT))
 
         box.add_widget(Label(text="Введите имя:"))
@@ -61,15 +65,22 @@ class Start(Screen):
         self.add_widget(box)
 
     def next_screen(self):
-        data['name'] = self.name_input.text
-        data['age'] = int(self.age_input.text)
-        data['p1'] = int(self.p1_input.text)
-        self.manager.current='practice'
+        try :
+            data['name'] = self.name_input.text
+            data['age'] = int(self.age_input.text)
+            data['p1'] = int(self.p1_input.text)
+            self.manager.current='practice'
+        except:
+            self.error_label.text = "Не верно введены данные, попробуйте заново"
 
 class Practice(Screen):
     def __init__(self,**kwargs):
         super().__init__(**kwargs)
         box = BoxLayout(orientation ="vertical", padding = 10, spacing = 10)
+
+        self.error_label = Label(text = "", color=(1,0,0))
+        box.add_widget(self.error_label)
+
         box.add_widget(Label(text= PRACTICE_TEXT))
 
         box.add_widget(Label(text="Укажите ваш пульс сразу после нагрузки"))
@@ -87,9 +98,12 @@ class Practice(Screen):
         self.add_widget(box)
         
     def next_screen(self):
-        data['p2'] = int(self.p2_input.text)
-        data['p3'] = int(self.p3_input.text)
-        self.manager.current='result'
+        try :
+            data['p2'] = int(self.p2_input.text)
+            data['p3'] = int(self.p3_input.text)
+            self.manager.current='result'
+        except:
+            self.error_label.text = "Не верно введены данные, попробуйте заново"
 
 class Result(Screen):
     def __init__(self,**kwargs):
@@ -99,7 +113,7 @@ class Result(Screen):
         box.add_widget(self.info)
 
         btn = Button(text="Повторить")
-        btn.on_press = self.next_screen
+        btn.on_press = self.again
         box.add_widget(btn)
 
         self.add_widget(box)
@@ -110,7 +124,16 @@ class Result(Screen):
         self.info.text = (f"{data['name']}, ваш индекс Руфье: {index:.2f}\n\n"
         f"{result(index)}")
         
-    def next_screen(self):
+    def again(self):
+        start_screen = self.manager.get_screen('start')
+        start_screen.error_label.text=""
+        start_screen.name_input.text=""
+        start_screen.age_input.text=""
+        start_screen.p1_input.text=""
+        practice_screen=self.manager.get_screen("practice")
+        practice_screen.error_label.text=""
+        practice_screen.p2_input.text=""
+        practice_screen.p3_input.text=""
         self.manager.current='start'
 
 class MainApp(App):
